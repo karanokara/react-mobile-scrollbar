@@ -21,7 +21,7 @@ It offers native-like scrolling momentum, auto-hide behavior, and deep styling f
 
 ## Installation
 
-```
+```bash
 npm install react-mobile-scrollbar
 # or
 yarn add react-mobile-scrollbar
@@ -31,7 +31,7 @@ yarn add react-mobile-scrollbar
 
 Below is a quick example of how to integrate `ReactMobileScrollbar` with a scrollable wrapper element using a React ref:
 
-```
+```ts
 import React, { useRef } from "react";
 import { ReactMobileScrollbar } from "react-mobile-scrollbar";
 
@@ -39,14 +39,16 @@ export default function App() {
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
 
   return (
+    {/* Scrollbar Container should have the same height and width as scrollable container below */}
     <div 
-      className="demo-container"
+      className="scrollbar-container"
       style={{ position: "relative", width: "400px", height: "300px", border: "1px solid #ccc", }}
     >
 
       {/* Scrollable Container */}
       <div
-        className="scroll-container react-mobile-scrollbar-scroll-container" // add this class 'react-mobile-scrollbar-scroll-container'
+        // add this class name 'react-mobile-scrollbar-scroll-container' to hide original scrollbar
+        className="scrollable-container react-mobile-scrollbar-scroll-container" 
         ref={scrollWrapperRef}
         style={{
           width: "100%",
@@ -75,12 +77,11 @@ export default function App() {
     </div>
   );
 }
-
 ```
 
 ## API Reference & Props
 
-### `ReactMobileScrollbarProps`
+### ReactMobileScrollbarProps
 
 | Property           | Type                                                      | Default      | Description                                                              |
 | ------------------ | --------------------------------------------------------- | ------------ | ------------------------------------------------------------------------ |
@@ -94,21 +95,20 @@ export default function App() {
 | `styles`           | [`ScrollbarStyles`](#scrollbarstyles)                     | —            | Custom CSS styles for the bar elements.                                  |
 | `animation`        | [`ScrollbarAnimationOptions`](#scrollbaranimationoptions) | —            | Animation timing configuration.                                          |
 
-### `ScrollbarStyles`
+### ScrollbarStyles
 
-```
+```ts
 export interface ScrollbarStyles {
     bar?: React.CSSProperties;
     track?: React.CSSProperties;
     thumb?: React.CSSProperties;
     thumbHover?: React.CSSProperties;
 }
-
 ```
 
-### `ScrollbarAnimationOptions`
+### ScrollbarAnimationOptions
 
-```
+```ts
 export interface ScrollbarAnimationOptions {
     /** Milliseconds to wait after mouse leave before fading out */
     fadeOutDelay?: number;
@@ -117,7 +117,6 @@ export interface ScrollbarAnimationOptions {
     /** CSS transition string for fade out */
     fadeOutTransition?: string;
 }
-
 ```
 
 ## License

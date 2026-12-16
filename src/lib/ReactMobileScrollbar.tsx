@@ -105,6 +105,7 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
     // Drag state
     private isDraggingVertical = false;
     private isDraggingHorizontal = false;
+    private isHoveringContainer = false;
     private dragStartY = 0;
     private dragStartX = 0;
     private dragStartScrollTop = 0;
@@ -268,6 +269,8 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
     // ─── Mouse Enter/Leave Parent ───────────────────────────────────────────────
 
     private handleMouseEnterParent = () => {
+        // console.log("MouseEnterParent", new Date().toISOString());
+        this.isHoveringContainer = true;
         if (this.props.autoHide) {
             if (this.fadeOutTimer) {
                 clearTimeout(this.fadeOutTimer);
@@ -279,20 +282,38 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
     };
 
     private handleMouseLeaveParent = () => {
-        if (this.props.autoHide) {
-            const { animation } = this.props;
-            const delay = animation?.fadeOutDelay ?? 3000;
+        // console.log("MouseLeaveParent", new Date().toISOString());
+        this.isHoveringContainer = false;
 
-            if (this.fadeOutTimer) clearTimeout(this.fadeOutTimer);
-            this.fadeOutTimer = setTimeout(() => {
-                this.setState({ opacity: 0 });
-            }, delay);
+        if (this.props.autoHide) {
+            if (!this.isDraggingVertical && !this.isDraggingHorizontal) {
+                const { animation } = this.props;
+                const delay = animation?.fadeOutDelay ?? 3000;
+
+                if (this.fadeOutTimer) clearTimeout(this.fadeOutTimer);
+                this.fadeOutTimer = setTimeout(() => {
+                    this.setState({ opacity: 0 });
+                }, delay);
+            }
         }
         else {
-            this.setState({ opacity: 1 });
-            if (this.fadeOutTimer)
+            if (this.state.opacity === 0) this.setState({ opacity: 1 });
+            if (this.fadeOutTimer) {
                 clearTimeout(this.fadeOutTimer);
+                this.fadeOutTimer = null;
+            }
         }
+    };
+
+    // when enter and keep hover on scrollbar, the handleMouseEnterParent and handleMouseLeaveParent will be called together, need to trigger EnterParent again
+    private handleMouseEnterScrollbar = () => {
+        // console.log("MouseEnterScrollbar", new Date().toISOString());
+        this.handleMouseEnterParent();
+    };
+
+    private handleMouseLeaveScrollbar = () => {
+        // console.log("MouseLeaveScrollbar", new Date().toISOString());
+        this.handleMouseLeaveParent();
     };
 
     // ─── Track Click ────────────────────────────────────────────────────────────
@@ -391,7 +412,7 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         this.forceUpdate();
     };
 
-    private handleMouseMove = (e: MouseEvent) => {
+    private handleWindowMouseMove = (e: MouseEvent) => {
         const scrollWrapper = this.getScrollWrapper();
         if (!scrollWrapper) return;
 
@@ -425,12 +446,15 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         }
     };
 
-    private handleMouseUp = () => {
+    private handleWindowMouseUp = () => {
         if (this.isDraggingVertical || this.isDraggingHorizontal) {
             this.isDraggingVertical = false;
             this.isDraggingHorizontal = false;
             document.body.classList.remove(this.thumbActiveClassName);
             this.forceUpdate();
+
+            // if mouse is out of the container, trigger leave parent
+            if (!this.isHoveringContainer) this.handleMouseLeaveParent();
         }
     };
 
@@ -601,13 +625,17 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         this.resizeObserver.observe(scrollWrapper);
 
         // Global mouse move/up for drag
-        window.addEventListener("mousemove", this.handleMouseMove);
-        window.addEventListener("mouseup", this.handleMouseUp);
+        window.addEventListener("mousemove", this.handleWindowMouseMove);
+        window.addEventListener("mouseup", this.handleWindowMouseUp);
 
-        // When scroll on scrollbar N
-        // ote: { passive: false } is required to allow event.preventDefault()
+        // When scroll on scrollbar
+        // Note: { passive: false } is required to allow event.preventDefault()
         this.verticalTrackWrapperRef.current?.addEventListener('wheel', this.handleScrollbarWheel2, { passive: false });
+        this.verticalTrackWrapperRef.current?.addEventListener("mouseenter", this.handleMouseEnterScrollbar);
+        this.verticalTrackWrapperRef.current?.addEventListener("mouseleave", this.handleMouseLeaveScrollbar);
         this.horizontalTrackWrapperRef.current?.addEventListener('wheel', this.handleScrollbarWheel2, { passive: false });
+        this.horizontalTrackWrapperRef.current?.addEventListener("mouseenter", this.handleMouseEnterScrollbar);
+        this.horizontalTrackWrapperRef.current?.addEventListener("mouseleave", this.handleMouseLeaveScrollbar);
 
         // ------------------- Observers --------------------
         // Observe children for content changes
@@ -635,24 +663,28 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
     }
 
     private dispose() {
-        const parent = this.getScrollWrapper();
+        const scrollWrapper = this.getScrollWrapper();
 
-        if (parent) {
-            parent.removeEventListener("wheel", this.handleWrapperWheel);
-            parent.removeEventListener("scroll", this.updateScroll);
-            parent.removeEventListener("mouseenter", this.handleMouseEnterParent);
-            parent.removeEventListener("mouseleave", this.handleMouseLeaveParent);
-            this.restoreNativeScrollbar(parent);
+        if (scrollWrapper) {
+            scrollWrapper.removeEventListener("wheel", this.handleWrapperWheel);
+            scrollWrapper.removeEventListener("scroll", this.updateScroll);
+            scrollWrapper.removeEventListener("mouseenter", this.handleMouseEnterParent);
+            scrollWrapper.removeEventListener("mouseleave", this.handleMouseLeaveParent);
+            this.restoreNativeScrollbar(scrollWrapper);
         }
 
         this.resizeObserver?.disconnect();
         this.mutationObserver?.disconnect();
 
-        window.removeEventListener("mousemove", this.handleMouseMove);
-        window.removeEventListener("mouseup", this.handleMouseUp);
+        window.removeEventListener("mousemove", this.handleWindowMouseMove);
+        window.removeEventListener("mouseup", this.handleWindowMouseUp);
 
         this.verticalTrackWrapperRef.current?.removeEventListener('wheel', this.handleScrollbarWheel2);
+        this.verticalTrackWrapperRef.current?.removeEventListener('mouseenter', this.handleMouseEnterScrollbar);
+        this.verticalTrackWrapperRef.current?.removeEventListener('mouseleave', this.handleMouseLeaveScrollbar);
         this.horizontalTrackWrapperRef.current?.removeEventListener('wheel', this.handleScrollbarWheel2);
+        this.horizontalTrackWrapperRef.current?.removeEventListener('mouseenter', this.handleMouseEnterScrollbar);
+        this.horizontalTrackWrapperRef.current?.removeEventListener('mouseleave', this.handleMouseLeaveScrollbar);
 
         if (this.fadeOutTimer) clearTimeout(this.fadeOutTimer);
     }

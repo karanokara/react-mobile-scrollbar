@@ -4,8 +4,8 @@ import viteLogo from './assets/vite.svg';
 import heroImg from './assets/hero.png';
 import './css/app.css';
 import { Global } from "./Global";
-// import { ReactMobileScrollbar } from "../../src/index";
-import { ReactMobileScrollbar } from "react-mobile-scrollbar";
+import { ReactMobileScrollbar } from "../../src/index";
+// import { ReactMobileScrollbar } from "react-mobile-scrollbar";
 import { InputNumber } from "./InputNumber";
 import { HexAlphaColorPicker } from "react-colorful";
 
@@ -181,7 +181,8 @@ function App() {
         }}>
 
           <div
-            className="demo-container "
+            // this is the top container 
+            className="scrollbar-container"
             style={{
               display: "flex",
               maxWidth: "100%",
@@ -193,7 +194,8 @@ function App() {
             }}
           >
             <div
-              className="my-scrollable-wrapper react-mobile-scrollbar-scroll-container"
+              // this is the scrollable container
+              className="my-scrollable-container react-mobile-scrollbar-scroll-container"
               ref={wrapperRef}
               style={{
                 // height: "100%",
