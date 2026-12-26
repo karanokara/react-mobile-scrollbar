@@ -6,10 +6,10 @@
   "homepage": "https://karanokara.github.io/react-mobile-scrollbar",
   "scripts": {
     "dev": "vite",
-    "start": "vite",
+    "start": "vite --host",
     "build": "rm -rf ./dist && tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
+    "preview": "vite preview --host",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },

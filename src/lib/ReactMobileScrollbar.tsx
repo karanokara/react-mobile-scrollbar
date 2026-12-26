@@ -238,7 +238,7 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         }
     };
 
-    // whne wrapper is scrolling using wheel, don't let the updateScrollFromScrollbar to move by momentum
+    // when wrapper is scrolling using wheel, don't let the updateScrollFromScrollbar to move by momentum
     private handleWrapperWheel = (_event: WheelEvent) => {
         this.isAnimating = false;
         // console.log("handleWrapperWheel");
@@ -511,26 +511,20 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         // Interpolation factor (easing): lower = smoother/slower, higher = faster/snappier
         const ease = 0.2;
 
-        const nextTop = currentTop + (this.targetScrollTop - currentTop) * ease;
-        const nextLeft = currentLeft + (this.targetScrollLeft - currentLeft) * ease;
+        let nextTop = currentTop + (this.targetScrollTop - currentTop) * ease;
+        let nextLeft = currentLeft + (this.targetScrollLeft - currentLeft) * ease;
         const diffTop = Math.abs(this.targetScrollTop - nextTop);
         const diffLeft = Math.abs(this.targetScrollLeft - nextLeft);
         const isDown = (this.targetScrollTop - currentTop) > 0;
         const isRight = (this.targetScrollLeft - currentLeft) > 0;
 
-        scrollWrapper.scrollTop = (1 < diffTop && diffTop < 2)
-            ? isDown
-                ? Math.ceil(nextTop)
-                : Math.floor(nextTop)
-            : nextTop;
-        scrollWrapper.scrollLeft = (1 < diffLeft && diffLeft < 2)
-            ? isRight
-                ? Math.ceil(nextLeft)
-                : Math.floor(nextLeft)
-            : nextLeft;
+        nextTop = isDown ? Math.ceil(nextTop) : Math.floor(nextTop);
+        scrollWrapper.scrollTop = nextTop;
 
+        nextLeft = isRight ? Math.ceil(nextLeft) : Math.floor(nextLeft);
+        scrollWrapper.scrollLeft = nextLeft;
 
-        // console.warn("updateScrollFromScrollbar targetTop", this.targetScrollTop, "nextTop", nextTop);
+        // console.warn("updateScrollFromScrollbar currentTop", currentTop, "targetTop", this.targetScrollTop, "nextTop", nextTop, "diffTop", diffTop);
 
         // Continue the animation loop until we reach the target position
         if (diffTop > 1 || diffLeft > 1) {
