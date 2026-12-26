@@ -322,8 +322,9 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
      * Chrome behavior: clicking on the track scrolls by roughly one page
      * (clientHeight/clientWidth) toward the clicked position.
      */
-    private handleVerticalTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    private handleVerticalWrapperClick = (e: React.MouseEvent<HTMLDivElement>) => {
         // Prevent if clicking on thumb
+        // console.log("VerticalWrapperClick", e.target);
         if (e.target === this.verticalThumbRef.current) return;
 
         const parent = this.getScrollWrapper();
@@ -349,7 +350,7 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         parent.scrollTo({ top: newScrollTop, behavior: "smooth" });
     };
 
-    private handleHorizontalTrackClick = (
+    private handleHorizontalWrapperClick = (
         e: React.MouseEvent<HTMLDivElement>
     ) => {
         if (e.target === this.horizontalThumbRef.current) return;
@@ -851,12 +852,12 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
                         ref={this.verticalTrackWrapperRef}
                         className={cn(ss(DefaultClassName), ss("vertical"))}
                         style={{ ...containerStyle, ...verticalBarStyle }}
+                        onClick={this.handleVerticalWrapperClick}
                     >
                         <div
                             ref={this.verticalTrackRef}
                             className={cn(ss(DefaultClassName + "-track"), ss("vertical"))}
                             style={{ position: "absolute", inset: trackInset + "px" }}
-                            onClick={this.handleVerticalTrackClick}
                         >
                             <div
                                 ref={this.verticalThumbRef}
@@ -876,12 +877,12 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
                         ref={this.horizontalTrackWrapperRef}
                         className={cn(ss(DefaultClassName), ss("horizontal"))}
                         style={{ ...containerStyle, ...horizontalBarStyle }}
+                        onClick={this.handleHorizontalWrapperClick}
                     >
                         <div
                             ref={this.horizontalTrackRef}
                             className={cn(ss(DefaultClassName + "-track"), ss("horizontal"))}
                             style={{ position: "absolute", inset: trackInset + "px" }}
-                            onClick={this.handleHorizontalTrackClick}
                         >
                             <div
                                 ref={this.horizontalThumbRef}
