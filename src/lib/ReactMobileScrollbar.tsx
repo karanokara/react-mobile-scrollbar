@@ -322,10 +322,11 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
      * Chrome behavior: clicking on the track scrolls by roughly one page
      * (clientHeight/clientWidth) toward the clicked position.
      */
-    private handleVerticalWrapperClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    private handleVerticalWrapperMouseUp = (e: React.MouseEvent<HTMLDivElement>) => {
         // Prevent if clicking on thumb
-        // console.log("VerticalWrapperClick", e.target);
+        // console.log("VerticalWrapperClick", "isDragging", (this.isDraggingVertical || this.isDraggingHorizontal), e.target);
         if (e.target === this.verticalThumbRef.current) return;
+        if (this.isDraggingVertical || this.isDraggingHorizontal) return;
 
         const parent = this.getScrollWrapper();
         const track = this.verticalTrackRef.current;
@@ -350,10 +351,11 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         parent.scrollTo({ top: newScrollTop, behavior: "smooth" });
     };
 
-    private handleHorizontalWrapperClick = (
+    private handleHorizontalWrapperMouseUp = (
         e: React.MouseEvent<HTMLDivElement>
     ) => {
         if (e.target === this.horizontalThumbRef.current) return;
+        if (this.isDraggingVertical || this.isDraggingHorizontal) return;
 
         const parent = this.getScrollWrapper();
         const track = this.horizontalTrackRef.current;
@@ -393,6 +395,11 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         this.dragStartScrollTop = parent.scrollTop;
 
         document.body.classList.add(this.thumbActiveClassName);
+
+        // Global mouse move/up for drag
+        window.addEventListener("mousemove", this.handleWindowMouseMove);
+        window.addEventListener("mouseup", this.handleWindowMouseUp);
+
         this.forceUpdate();
     };
 
@@ -410,6 +417,11 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         this.dragStartScrollLeft = parent.scrollLeft;
 
         document.body.classList.add(this.thumbActiveClassName);
+
+        // Global mouse move/up for drag
+        window.addEventListener("mousemove", this.handleWindowMouseMove);
+        window.addEventListener("mouseup", this.handleWindowMouseUp);
+
         this.forceUpdate();
     };
 
@@ -447,11 +459,17 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         }
     };
 
-    private handleWindowMouseUp = () => {
+    private handleWindowMouseUp = (e: MouseEvent) => {
         if (this.isDraggingVertical || this.isDraggingHorizontal) {
+            // console.log("WindowMouseUp", e.target);
+
             this.isDraggingVertical = false;
             this.isDraggingHorizontal = false;
             document.body.classList.remove(this.thumbActiveClassName);
+
+            window.removeEventListener("mousemove", this.handleWindowMouseMove);
+            window.removeEventListener("mouseup", this.handleWindowMouseUp);
+
             this.forceUpdate();
 
             // if mouse is out of the container, trigger leave parent
@@ -619,10 +637,6 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         this.resizeObserver = new ResizeObserver(this.recalculate);
         this.resizeObserver.observe(scrollWrapper);
 
-        // Global mouse move/up for drag
-        window.addEventListener("mousemove", this.handleWindowMouseMove);
-        window.addEventListener("mouseup", this.handleWindowMouseUp);
-
         // When scroll on scrollbar
         // Note: { passive: false } is required to allow event.preventDefault()
         this.verticalTrackWrapperRef.current?.addEventListener('wheel', this.handleScrollbarWheel2, { passive: false });
@@ -670,9 +684,6 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
 
         this.resizeObserver?.disconnect();
         this.mutationObserver?.disconnect();
-
-        window.removeEventListener("mousemove", this.handleWindowMouseMove);
-        window.removeEventListener("mouseup", this.handleWindowMouseUp);
 
         this.verticalTrackWrapperRef.current?.removeEventListener('wheel', this.handleScrollbarWheel2);
         this.verticalTrackWrapperRef.current?.removeEventListener('mouseenter', this.handleMouseEnterScrollbar);
@@ -846,7 +857,7 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
                         ref={this.verticalTrackWrapperRef}
                         className={cn(ss(DefaultClassName), ss("vertical"))}
                         style={{ ...containerStyle, ...verticalBarStyle }}
-                        onClick={this.handleVerticalWrapperClick}
+                        onMouseUp={this.handleVerticalWrapperMouseUp}
                     >
                         <div
                             ref={this.verticalTrackRef}
@@ -871,7 +882,7 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
                         ref={this.horizontalTrackWrapperRef}
                         className={cn(ss(DefaultClassName), ss("horizontal"))}
                         style={{ ...containerStyle, ...horizontalBarStyle }}
-                        onClick={this.handleHorizontalWrapperClick}
+                        onMouseUp={this.handleHorizontalWrapperMouseUp}
                     >
                         <div
                             ref={this.horizontalTrackRef}
