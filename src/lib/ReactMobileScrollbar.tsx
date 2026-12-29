@@ -15,23 +15,35 @@ export interface ScrollbarStyles {
 }
 
 export interface ScrollbarAnimationOptions {
-    /** ms to wait after mouse leave before fading out */
+    /** 
+     * ms to wait after mouse leave before fading out 
+     * 
+     * By default: 3000
+     */
     fadeOutDelay?: number;
-    /** css transition string for fade in */
+    /** 
+     * css transition string for fade in 
+     * 
+     * By default: opacity 0.3s ease
+     */
     fadeInTransition?: string;
-    /** css transition string for fade out */
+    /** 
+     * css transition string for fade out 
+     * 
+     * By default: opacity 0.6s ease
+     */
     fadeOutTransition?: string;
 }
 
 export interface ReactMobileScrollbarProps {
     /**
-     * Enable using this ReactMobileScrollbar
-     */
-    enabled?: boolean;
-    /**
      * Wrapper of the scrollable wrapper (with "scroll" keyword at the end of the element from DevTools)
      */
     scrollWrapperRef: React.RefObject<HTMLElement | null>;
+    /**
+     * Enable using this ReactMobileScrollbar
+     */
+    enabled?: boolean;
     /** 
      * enable vertical scrollbar (default: true) 
      */
@@ -82,11 +94,24 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
     private uid = Math.random().toString(36).slice(2, 9);
 
     private thumbActiveClassName = "scrollbar-thumb-active";
-    static defaultProps: Partial<ReactMobileScrollbarProps> = {
+    private isTrySetup = false;
+
+    // defining static defaultProps or ReactMobileScrollbar.defaultProps with a matching key can cause TypeScript to infer that prop as optional at JSX call sites
+    static defaultProps: Omit<ReactMobileScrollbarProps, "scrollWrapperRef"> = {
+        enabled: true,
         vertical: true,
         horizontal: true,
         barSize: 8,
         autoHide: true,
+        styles: {
+            bar: {
+                backgroundColor: "#cccccc30",
+            },
+            thumb: {
+                backgroundColor: "#ccc",
+            },
+            thumbHover: { backgroundColor: "#888", },
+        },
         animation: {
             fadeOutDelay: 3000,
             fadeInTransition: "opacity 0.3s ease",
@@ -697,7 +722,30 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
 
     // ─── Lifecycle ─────────────────────────────────────────────────────────────
 
+    private trySetup() {
+        if (this.isTrySetup) return;
+
+        const scrollWrapper = this.getScrollWrapper();
+
+        if (scrollWrapper) {
+            if (this.isTouch) {
+                this.restoreNativeScrollbar(scrollWrapper);
+
+                // console.log(DefaultClassName + " is touch device");
+                // Use native scrollbar on touch devices
+            }
+            else if (this.props.enabled) {
+                this.setup();
+            }
+
+            this.isTrySetup = true;
+        }
+    }
+
     componentDidUpdate(prevProps: ReactMobileScrollbarProps) {
+        // if still not yet tried to setup 
+        this.trySetup();
+
         // If parentRef changed
         if (prevProps.scrollWrapperRef !== this.props.scrollWrapperRef) {
             this.recalculate();
@@ -723,34 +771,18 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
     }
 
     componentDidMount() {
-        const scrollWrapper = this.getScrollWrapper();
-
-        if (this.isTouch) {
-            if (scrollWrapper)
-                this.restoreNativeScrollbar(scrollWrapper);
-
-            // console.log(DefaultClassName + " is touch device");
-            return; // Use native scrollbar on touch devices
-        }
-        else if (scrollWrapper || this.props.enabled) {
-            this.setup();
-        }
+        this.trySetup();
     }
 
     componentWillUnmount() {
         this.dispose();
     }
 
-
     // ─── Render ─────────────────────────────────────────────────────────────────
 
     render() {
         // Don't render on touch devices or disabled by user
-        let {
-            enabled = true,
-        } = this.props;
-
-        if (this.isTouch || !enabled) return null;
+        if (this.isTouch || !this.props.enabled) return null;
 
         const {
             styles,

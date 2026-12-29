@@ -21,6 +21,8 @@ function App() {
     thumbHoverColor: "#948fd0ff",
     showHorizontal: false,
     enabled: true,
+    longContent: true,
+    useCustomSetting: true,
   };
   const [setting, setSetting] = useState(originalSetting);
 
@@ -37,6 +39,30 @@ function App() {
         <div id="spacer" style={{ border: "none" }} />
         <div className="ticks"></div>
         <div id="spacer" />
+
+        <div className="top-bar" style={{ display: "flex", justifyContent: "end" }}>
+          <a href="https://www.npmjs.com/package/react-mobile-scrollbar" target="_blank" style={{ marginRight: "0.5rem" }}
+            title="Go to NPM">
+            <svg
+              className="button-icon"
+              role="presentation"
+              aria-hidden="true"
+            >
+              <use href="icons.svg#npm-icon"></use>
+            </svg>
+          </a>
+
+          <a href="https://github.com/karanokara/react-mobile-scrollbar" target="_blank" style={{ marginRight: "0.5rem" }}
+            title="Go to Github">
+            <svg
+              className="button-icon"
+              role="presentation"
+              aria-hidden="true"
+            >
+              <use href="icons.svg#github-icon"></use>
+            </svg>
+          </a>
+        </div>
         <section id="center">
           <div className="hero">
             <img src={heroImg} className="base" width="150" height="150" alt="" />
@@ -78,11 +104,18 @@ function App() {
 
           <div style={{ fontSize: "12px" }}>
 
-            <div>Enabled <input type="checkbox" checked={setting.enabled} onChange={(e) => setSetting({ ...setting, enabled: e.target.checked })} /> </div>
+            <div>
+              Use custom setting from below <input type="checkbox" checked={setting.useCustomSetting} onChange={(e) => setSetting({ ...setting, useCustomSetting: e.target.checked })} />
+            </div>
+            <div>
+              Enabled <input disabled={!setting.useCustomSetting} type="checkbox" checked={setting.enabled} onChange={(e) => setSetting({ ...setting, enabled: e.target.checked })} />
+              <span style={{ marginLeft: "0.5rem" }} />
+              Show long content <input disabled={!setting.useCustomSetting} type="checkbox" checked={setting.longContent} onChange={(e) => setSetting({ ...setting, longContent: e.target.checked })} />
+            </div>
 
-            <div>Auto hide scrollbar <input type="checkbox" checked={setting.autoHide} onChange={(e) => setSetting({ ...setting, autoHide: e.target.checked })} /> </div>
+            <div>Auto hide scrollbar <input disabled={!setting.useCustomSetting} type="checkbox" checked={setting.autoHide} onChange={(e) => setSetting({ ...setting, autoHide: e.target.checked })} /> </div>
 
-            <div >Show horizontal scrollbar <input type="checkbox" checked={setting.showHorizontal} onChange={(e) => setSetting({ ...setting, showHorizontal: e.target.checked })} /> </div>
+            <div >Show horizontal scrollbar <input disabled={!setting.useCustomSetting} type="checkbox" checked={setting.showHorizontal} onChange={(e) => setSetting({ ...setting, showHorizontal: e.target.checked })} /> </div>
 
             <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
 
@@ -99,6 +132,7 @@ function App() {
                   precision={0}
                   placeholder="Enter a number"
                   onChange={(val) => setSetting({ ...setting, barSize: val! })}
+                  disabled={!setting.useCustomSetting}
                 />
               </div>
 
@@ -114,6 +148,7 @@ function App() {
                   precision={0}
                   placeholder="Enter a number"
                   onChange={(val) => setSetting({ ...setting, barPadding: val! })}
+                  disabled={!setting.useCustomSetting}
                 />
               </div>
 
@@ -129,34 +164,38 @@ function App() {
                   precision={0}
                   placeholder="Enter a number"
                   onChange={(val) => setSetting({ ...setting, trackInset: val! })}
+                  disabled={!setting.useCustomSetting}
                 />
               </div>
 
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
 
-              <div style={{ marginLeft: "0rem", display: "flex", flexDirection: "column" }}>
-                <div >
-                  <span style={{ marginRight: "0.25rem", }}>Bar: {setting.barColor}</span>
-                  <HexAlphaColorPicker color={setting.barColor} onChange={(c) => setSetting({ ...setting, barColor: c })} />
+            {setting.useCustomSetting &&
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+
+                <div style={{ marginLeft: "0rem", display: "flex", flexDirection: "column" }}>
+                  <div >
+                    <span style={{ marginRight: "0.25rem", }}>Bar: {setting.barColor}</span>
+                    <HexAlphaColorPicker color={setting.barColor} onChange={(c) => setSetting({ ...setting, barColor: c })} />
+                  </div>
                 </div>
-              </div>
 
-              <div style={{ marginLeft: "0.5rem", display: "flex", flexDirection: "column" }}>
-                <div >
-                  <span style={{ marginRight: "0.25rem", }}>Thumb: {setting.thumbColor}</span>
-                  <HexAlphaColorPicker color={setting.thumbColor} onChange={(c) => setSetting({ ...setting, thumbColor: c })} />
+                <div style={{ marginLeft: "0.5rem", display: "flex", flexDirection: "column" }}>
+                  <div >
+                    <span style={{ marginRight: "0.25rem", }}>Thumb: {setting.thumbColor}</span>
+                    <HexAlphaColorPicker color={setting.thumbColor} onChange={(c) => setSetting({ ...setting, thumbColor: c })} />
+                  </div>
                 </div>
-              </div>
 
-              <div style={{ marginLeft: "0.5rem", display: "flex", flexDirection: "column" }}>
-                <div >
-                  <span style={{ marginRight: "0.25rem", }}>Thumb hover: {setting.thumbHoverColor}</span>
-                  <HexAlphaColorPicker color={setting.thumbHoverColor} onChange={(c) => setSetting({ ...setting, thumbHoverColor: c })} />
+                <div style={{ marginLeft: "0.5rem", display: "flex", flexDirection: "column" }}>
+                  <div >
+                    <span style={{ marginRight: "0.25rem", }}>Thumb hover: {setting.thumbHoverColor}</span>
+                    <HexAlphaColorPicker color={setting.thumbHoverColor} onChange={(c) => setSetting({ ...setting, thumbHoverColor: c })} />
+                  </div>
                 </div>
-              </div>
 
-            </div>
+              </div>
+            }
 
 
           </div>
@@ -191,6 +230,7 @@ function App() {
               border: "1px solid #ccc",
               maxHeight: "600px",
               height: "100%",
+              width: "100%",
             }}
           >
             <div
@@ -203,6 +243,7 @@ function App() {
                 padding: "1rem",
                 overflow: "auto",       // ← will be managed internally
                 boxSizing: "border-box",
+                width: "100%",
               }}
             >
               <div
@@ -290,34 +331,37 @@ function App() {
                   </ul>
                 </div>
 
-                <div style={{ marginTop: "1rem" }}>
-                  <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam tempor tristique finibus. Vestibulum eu rhoncus metus. Fusce a ultrices tortor. Maecenas imperdiet erat ut sodales sollicitudin. Nam eu tempor nulla, sit amet bibendum quam. Pellentesque et sapien a ante luctus lacinia. Duis vel mollis erat. Fusce ultrices felis id tincidunt congue.</p>
+                {setting.longContent &&
+                  <div style={{ marginTop: "1rem" }}>
+                    <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam tempor tristique finibus. Vestibulum eu rhoncus metus. Fusce a ultrices tortor. Maecenas imperdiet erat ut sodales sollicitudin. Nam eu tempor nulla, sit amet bibendum quam. Pellentesque et sapien a ante luctus lacinia. Duis vel mollis erat. Fusce ultrices felis id tincidunt congue.</p>
 
-                  <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>
-                    Maecenas at ipsum molestie, feugiat turpis rutrum, aliquet metus. Aenean sit amet lorem in mi lobortis eleifend. Phasellus ornare cursus diam id lacinia. In hac habitasse platea dictumst. Proin risus mi, rhoncus et scelerisque in, malesuada at dolor. Donec eu viverra augue, in hendrerit turpis. Cras et velit facilisis, cursus risus id, dignissim turpis. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Cras dolor felis, molestie eget arcu in, cursus porttitor lectus. Pellentesque enim libero, scelerisque id elit eu, bibendum interdum eros. Ut tincidunt magna in arcu ultricies, nec ornare ipsum hendrerit. Duis enim sem, posuere vitae maximus non, fermentum sed purus.
-                  </p>
+                    <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>
+                      Maecenas at ipsum molestie, feugiat turpis rutrum, aliquet metus. Aenean sit amet lorem in mi lobortis eleifend. Phasellus ornare cursus diam id lacinia. In hac habitasse platea dictumst. Proin risus mi, rhoncus et scelerisque in, malesuada at dolor. Donec eu viverra augue, in hendrerit turpis. Cras et velit facilisis, cursus risus id, dignissim turpis. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Cras dolor felis, molestie eget arcu in, cursus porttitor lectus. Pellentesque enim libero, scelerisque id elit eu, bibendum interdum eros. Ut tincidunt magna in arcu ultricies, nec ornare ipsum hendrerit. Duis enim sem, posuere vitae maximus non, fermentum sed purus.
+                    </p>
 
-                  <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>
-                    Etiam ultrices turpis non facilisis laoreet. Sed vitae dui et nulla aliquet lobortis. Curabitur vestibulum ante nec nulla iaculis lacinia. Morbi ac massa eros. Suspendisse lobortis feugiat nulla, id venenatis arcu efficitur non. Integer lacus magna, dictum ut libero a, condimentum dignissim enim. In hac habitasse platea dictumst. Orci varius natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Integer scelerisque lorem eros, feugiat faucibus dui feugiat a. Pellentesque et nulla sed nulla cursus luctus nec placerat justo. Nunc non dui risus. Phasellus vulputate bibendum facilisis.
-                  </p >
+                    <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>
+                      Etiam ultrices turpis non facilisis laoreet. Sed vitae dui et nulla aliquet lobortis. Curabitur vestibulum ante nec nulla iaculis lacinia. Morbi ac massa eros. Suspendisse lobortis feugiat nulla, id venenatis arcu efficitur non. Integer lacus magna, dictum ut libero a, condimentum dignissim enim. In hac habitasse platea dictumst. Orci varius natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Integer scelerisque lorem eros, feugiat faucibus dui feugiat a. Pellentesque et nulla sed nulla cursus luctus nec placerat justo. Nunc non dui risus. Phasellus vulputate bibendum facilisis.
+                    </p >
 
-                  <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>Morbi vestibulum risus at turpis viverra molestie a a risus. Donec commodo ultricies ligula. Proin elementum a arcu et lobortis. Nam convallis dapibus odio, pellentesque gravida velit cursus vel. Curabitur lacinia, erat quis sagittis porttitor, lorem ligula tempus justo, sed fringilla justo magna volutpat purus. Duis in tristique elit. Donec luctus elementum nisl eget accumsan.</p>
+                    <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>Morbi vestibulum risus at turpis viverra molestie a a risus. Donec commodo ultricies ligula. Proin elementum a arcu et lobortis. Nam convallis dapibus odio, pellentesque gravida velit cursus vel. Curabitur lacinia, erat quis sagittis porttitor, lorem ligula tempus justo, sed fringilla justo magna volutpat purus. Duis in tristique elit. Donec luctus elementum nisl eget accumsan.</p>
 
-                  <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>Donec auctor vitae ex id semper. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque maximus tristique ipsum, vitae sollicitudin enim blandit a. In tempor pharetra diam, eget rhoncus ante egestas vel. Maecenas sit amet finibus nibh, sed pulvinar augue. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Nulla sit amet volutpat nisl, ut bibendum leo. Vestibulum ante justo, porta sed elit ut, luctus dictum ipsum.</p>
-                </div>
+                    <p style={{ textIndent: "40px", marginBottom: "0.5rem" }}>Donec auctor vitae ex id semper. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque maximus tristique ipsum, vitae sollicitudin enim blandit a. In tempor pharetra diam, eget rhoncus ante egestas vel. Maecenas sit amet finibus nibh, sed pulvinar augue. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Nulla sit amet volutpat nisl, ut bibendum leo. Vestibulum ante justo, porta sed elit ut, luctus dictum ipsum.</p>
+                  </div>
+                }
+
               </div>
             </div>
 
             {/* Scrollbar — must be LAST child so it renders on top */}
             {isMounted && <ReactMobileScrollbar
-              enabled={setting.enabled}
               scrollWrapperRef={wrapperRef}
-              vertical={true}
-              horizontal={true}
-              autoHide={setting.autoHide}
-              barSize={setting.barSize}
-              trackInset={setting.trackInset}
-              styles={{
+              enabled={setting.useCustomSetting ? setting.enabled : undefined}
+              vertical={setting.useCustomSetting ? true : undefined}
+              horizontal={setting.useCustomSetting ? true : undefined}
+              autoHide={setting.useCustomSetting ? setting.autoHide : undefined}
+              barSize={setting.useCustomSetting ? setting.barSize : undefined}
+              trackInset={setting.useCustomSetting ? setting.trackInset : undefined}
+              styles={setting.useCustomSetting ? {
                 bar: {
                   backgroundColor: setting.barColor,
                   padding: setting.barPadding + "px"
@@ -327,12 +371,12 @@ function App() {
                   borderRadius: "50px"
                 },
                 thumbHover: { backgroundColor: setting.thumbHoverColor },
-              }}
-              animation={{
+              } : undefined}
+              animation={setting.useCustomSetting ? {
                 fadeOutDelay: 3000,
                 fadeInTransition: "opacity 0.3s ease",
                 fadeOutTransition: "opacity 0.6s ease",
-              }}
+              } : undefined}
             />}
 
           </div>
