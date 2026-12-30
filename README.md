@@ -31,6 +31,11 @@ yarn add react-mobile-scrollbar
 
 Below is a quick example of how to integrate `ReactMobileScrollbar` with a scrollable wrapper element using a React ref:
 
+### Steps:
+1. Use a position-relative container to include both your scrollable element (the one with `<scroll>` keyword in the DevTools) and  `ReactMobileScrollbar`. (This container should have the same height and width as your scrollable element)
+2. Create a React Ref to your scrollable element and pass it to the `ReactMobileScrollbar`.
+3. (optional) Add class `react-mobile-scrollbar-scroll-container` to your scrollable element if you want to hide the default scrollbar before all elements are mounted.
+
 ```ts
 import React, { useRef } from "react";
 import { ReactMobileScrollbar } from "react-mobile-scrollbar";
