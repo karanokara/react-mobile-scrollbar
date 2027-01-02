@@ -949,7 +949,7 @@ export class ReactMobileScrollbar extends React.Component<ReactMobileScrollbarPr
         [data-${DefaultClassName}]  {
             scrollbar-width: none;
             -ms-overflow-style: none;
-            overflow: auto !important;
+            overflow: auto;
         }
         .${DefaultClassName}-scroll-container:not(.${DefaultClassName}-disabled)::-webkit-scrollbar,
         [data-${DefaultClassName}]::-webkit-scrollbar {
